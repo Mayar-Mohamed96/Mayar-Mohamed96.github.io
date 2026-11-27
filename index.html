@@ -152,7 +152,6 @@ Object.defineProperty(window.google.script, 'run', { get: function () {
   .seat-badge[hidden] { display: none; }
   .seat-badge .t1 { font-family: var(--caps); font-size: .68rem; letter-spacing: .22em; text-transform: uppercase; color: #8a6a35; }
   .seat-badge .n { font-family: var(--serif); font-weight: 600; font-size: 2rem; line-height: 1.15; color: var(--wine); }
-  .pl-seats { font-family: var(--caps); font-size: 3.4cqw; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: #7a5520; margin: 1.6cqw 0 0; text-shadow: 0 1px 6px rgba(255,245,240,.8); }
   .msg1 { font-size: 1.08rem; line-height: 1.5; margin: 6px auto 0; max-width: 30ch; color: #5a2a2a; font-style: italic; }
   .names {
     font-family: var(--script); font-weight: 400; margin: 6px 0 0; line-height: 1.05;
@@ -319,7 +318,6 @@ Object.defineProperty(window.google.script, 'run', { get: function () {
       <span class="crest crest-img" aria-hidden="true"></span>
       <p class="pl-top" id="gateTop">You are invited</p>
       <p class="pl-name" id="gateName">Mayar &amp; Mohamed</p>
-      <p class="pl-seats" id="gateSeats" hidden></p>
       <span class="pl-rule" aria-hidden="true"></span>
     </div>
     <button class="gate-btn" type="button" id="openGate" tabindex="-1" aria-hidden="true">Welcome</button>
@@ -534,7 +532,7 @@ function startInvite(BOOT) {
   if (BOOT.photosOpen && invite && BOOT.token && !onGoogle) { $('photosBtn').href = 'photos.html?i=' + encodeURIComponent(BOOT.token); $('photosBtn').hidden = false; }
   if (ev.backgroundUrl) { var bg = $('bg'); bg.style.backgroundImage = 'url("' + ev.backgroundUrl + '")'; bg.className = 'bg on'; }
 
-  if (invite) { $('gateTop').textContent = 'Reserved for'; $('gateName').textContent = invite.name; $('gateSeats').textContent = invite.max === 1 ? '1 Guest' : invite.max + ' Guests'; $('gateSeats').hidden = false; }
+  if (invite) { $('gateTop').textContent = 'Reserved for'; $('gateName').textContent = invite.name; }
   else { $('gateTop').textContent = 'You are invited to the wedding of'; $('gateName').textContent = ev.coupleNames || ''; }
   $('gateName').classList.toggle('long', ($('gateName').textContent || '').length > 18);
 
