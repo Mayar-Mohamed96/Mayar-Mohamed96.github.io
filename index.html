@@ -150,6 +150,14 @@ Object.defineProperty(window.google.script, 'run', { get: function () {
   .dear { font-style: italic; color: var(--wine); font-size: 19px; margin: 6px 0 0; }
   .seat-badge { display: flex; flex-direction: column; align-items: center; width: max-content; max-width: 100%; margin: 10px auto 4px; padding: 8px 22px 9px; border: 1px solid #c9a35c; border-radius: 14px; background: rgba(255,250,241,.85); box-shadow: inset 0 0 0 4px rgba(255,250,241,.85), inset 0 0 0 5px rgba(201,163,92,.45); }
   .seat-badge[hidden] { display: none; }
+  html[lang=ar] { --serif: 'Amiri', 'Times New Roman', serif; --caps: 'Amiri', 'Times New Roman', serif; --script: 'Aref Ruqaa', 'Amiri', serif; }
+  html[lang=ar] body, html[lang=ar] body * { letter-spacing: 0 !important; text-transform: none !important; }
+  html[lang=ar] .names { line-height: 1.5; font-size: clamp(2.1rem, 9.6vw, 2.9rem); }
+  html[lang=ar] .wedding span { font-size: 2rem; line-height: 1.6; }
+  html[lang=ar] .gate-btn { font-size: 6.4cqw; }
+  html[lang=ar] .eyebrow, html[lang=ar] .dayname, html[lang=ar] .seat-badge .t1, html[lang=ar] .pl-top { font-size: .95rem; }
+  html[lang=ar] .pl-top { font-size: 3.4cqw; }
+  html[lang=ar] .countdown small { font-size: .8rem; }
   .seat-badge .t1 { font-family: var(--caps); font-size: .68rem; letter-spacing: .22em; text-transform: uppercase; color: #8a6a35; }
   .seat-badge .n { font-family: var(--serif); font-weight: 600; font-size: 1.4rem; line-height: 1.2; color: var(--wine); }
   .msg1 { font-size: 19px; line-height: 1.5; margin: 6px auto 0; max-width: 30ch; color: #5a2a2a; font-style: italic; }
@@ -511,6 +519,55 @@ function startInvite(BOOT) {
     return;
   }
 
+  /* ----- Arabic version: when the guest's name is written in Arabic, or the link ends with &l=ar ----- */
+  var AR = /[?&]l=ar(&|$)/.test(location.search) || !!(invite && /[؀-ۿ]/.test(invite.name || ''));
+  function T(en, ar) { return AR ? ar : en; }
+  function arNum(n) { return Number(n).toLocaleString('ar-EG'); }
+  function arGuests(n) { return n === 1 ? 'ضيف واحد' : n === 2 ? 'ضيفان' : arNum(n) + ' ضيوف'; }
+  function arSeats(n) { return n === 1 ? 'مقعد واحد محجوز لكم' : n === 2 ? 'مقعدان محجوزان لكم' : arNum(n) + ' مقاعد محجوزة لكم'; }
+  if (AR) {
+    document.documentElement.lang = 'ar';
+    document.documentElement.dir = 'rtl';
+    var fl = document.createElement('link'); fl.rel = 'stylesheet';
+    fl.href = 'https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&display=swap';
+    document.head.appendChild(fl);
+    var AR_TEXT = {
+      '#knock': 'افتحوا البوابة', '#openGate': 'أهلاً وسهلاً', '#seatBadge .t1': 'هذه الدعوة لـ',
+      '.wedding span': 'حفل زفاف', '#countdown div:nth-child(1) small': 'يوم', '#countdown div:nth-child(2) small': 'ساعة',
+      '#countdown div:nth-child(3) small': 'دقيقة', '#countdown div:nth-child(4) small': 'ثانية', '#countDone': 'اليوم نحتفل!',
+      '#rsvpBtn': 'تأكيد الحضور', '#mapsBtn': 'الموقع على خرائط جوجل', '#calMenu .cal-title': 'أضيفوا الموعد إلى التقويم',
+      '#calGoogle': 'تقويم جوجل', '#calIcs': 'تقويم آيفون · أوتلوك', '#photosBtn': 'شاركونا صوركم',
+      '#viewShared h2': 'تأكيد الحضور', '#viewInvalid h2': 'رابط الدعوة',
+      '#viewInvalid > p:not(.soft)': 'لم نجد دعوة لهذا الرابط. من فضلكم افتحوا الرابط كما وصلكم تماماً، أو اطلبوا من العروسين إرساله مرة أخرى.',
+      '#viewNotReady h2': 'قريباً', '#viewNotReady .soft': 'الدعوة قيد التجهيز، من فضلكم عودوا بعد قليل.',
+      '#viewForm h2': 'نرجو الرد', '#closedNote': 'انتهى موعد تأكيد الحضور. إذا تغيّرت خططكم يرجى التواصل مع العروسين مباشرة.',
+      '#rsvpForm fieldset:nth-of-type(1) legend': 'هل ستشرفوننا بالحضور؟', '#countSet legend': 'عدد الحضور',
+      '#oneSeat': 'مقعد واحد محجوز باسمكم.', '#rsvpForm fieldset:nth-of-type(3) legend label': 'رسالة للعروسين (اختياري)',
+      '#submitBtn': 'إرسال الرد', '#doneTitle': 'شكراً لكم', '#changeBtn': 'تغيير الرد',
+      '#songsTitle': 'اطلبوا أغنية', '#songsPanel .script-sub': 'لساحة الرقص',
+      '#songsPanel > p.soft': 'ما الأغنية التي ستجعلكم ترقصون؟ أخبروا الـ DJ وسنحرص على تشغيلها.', '#songBtn': 'أرسلوها للـ DJ'
+    };
+    Object.keys(AR_TEXT).forEach(function (sel) { var el = document.querySelector(sel); if (el) el.textContent = AR_TEXT[sel]; });
+    var calBtn = $('calBtn'); calBtn.lastChild.textContent = 'احفظوا الموعد';
+    var ch = document.querySelectorAll('#rsvpForm .choices .choice span');
+    if (ch[0]) ch[0].lastChild.textContent = 'سنحضر بكل سرور';
+    if (ch[1]) ch[1].lastChild.textContent = 'نعتذر عن الحضور';
+    $('note').placeholder = 'تمنياتكم، أو أي شيء تحبون أن نعرفه…';
+    $('songInput').placeholder = 'اسم الأغنية — المطرب';
+    var tz = { timeZone: 'Africa/Cairo' };
+    var when = ev.epoch ? new Date(ev.epoch) : null;
+    ev = Object.assign({}, ev, {
+      websiteName: 'حفل زفاف ميار ومحمد', coupleNames: 'ميار & محمد',
+      message1: 'بكل الحب والفرح، ومع عائلتينا، يسعدنا أن ندعوكم لمشاركتنا بداية حكايتنا.',
+      message2: 'حضوركم يكمل فرحتنا.', rsvpMessage: 'نرجو تأكيد الحضور.',
+      venue: 'فندق هلنان بالاس', location: 'المنتزه، الإسكندرية', style: '',
+      sharedNote: 'تم إرسال رابط الدعوة الخاص بكم. من فضلكم افتحوه لتأكيد الحضور.',
+      dayName: when ? when.toLocaleDateString('ar-EG', Object.assign({ weekday: 'long' }, tz)) : ev.dayName,
+      prettyDate: when ? when.toLocaleDateString('ar-EG', Object.assign({ day: 'numeric', month: 'long', year: 'numeric' }, tz)) : ev.prettyDate,
+      time: when ? when.toLocaleTimeString('ar-EG', Object.assign({ hour: 'numeric', minute: '2-digit' }, tz)) : ev.time
+    });
+  }
+
   /* ----- invitation card ----- */
   setText('websiteName', ev.websiteName);
   setText('message1', ev.message1);
@@ -532,8 +589,8 @@ function startInvite(BOOT) {
   if (BOOT.photosOpen && invite && BOOT.token && !onGoogle) { $('photosBtn').href = 'photos.html?i=' + encodeURIComponent(BOOT.token); $('photosBtn').hidden = false; }
   if (ev.backgroundUrl) { var bg = $('bg'); bg.style.backgroundImage = 'url("' + ev.backgroundUrl + '")'; bg.className = 'bg on'; }
 
-  if (invite) { $('gateTop').textContent = 'Reserved for'; $('gateName').textContent = invite.name; }
-  else { $('gateTop').textContent = 'You are invited to the wedding of'; $('gateName').textContent = ev.coupleNames || ''; }
+  if (invite) { $('gateTop').textContent = T('Reserved for', 'دعوة خاصة إلى'); $('gateName').textContent = invite.name; }
+  else { $('gateTop').textContent = T('You are invited to the wedding of', 'أنتم مدعوون لحفل زفاف'); $('gateName').textContent = ev.coupleNames || ''; }
   $('gateName').classList.toggle('long', ($('gateName').textContent || '').length > 18);
 
   /* ----- countdown ----- */
@@ -563,18 +620,18 @@ function startInvite(BOOT) {
   if (BOOT.inviteError) { show('viewInvalid'); setText('invalidContact', contact); return; }
   if (!invite) { show('viewShared'); setText('sharedNote', ev.sharedNote); setText('sharedContact', contact); return; }
 
-  setText('dear', 'Dear ' + invite.name + ',');
-  $('seatCount').textContent = invite.max === 1 ? '1 Guest' : invite.max + ' Guests';
+  setText('dear', T('Dear ' + invite.name + ',', 'إلى ' + invite.name + '،'));
+  $('seatCount').textContent = AR ? arGuests(invite.max) : (invite.max === 1 ? '1 Guest' : invite.max + ' Guests');
   $('seatBadge').hidden = false;
   setText('who', invite.name);
-  setText('seats', invite.max === 1 ? '1 seat reserved in your honour' : invite.max + ' seats reserved in your honour');
+  setText('seats', AR ? arSeats(invite.max) : (invite.max === 1 ? '1 seat reserved in your honour' : invite.max + ' seats reserved in your honour'));
 
   var form = $('rsvpForm');
   var counts = $('counts');
   for (var i = 1; i <= invite.max; i++) {
     var lab = document.createElement('label'); lab.className = 'choice';
     var inp = document.createElement('input'); inp.type = 'radio'; inp.name = 'guests'; inp.value = String(i);
-    var sp = document.createElement('span'); sp.textContent = String(i);
+    var sp = document.createElement('span'); sp.textContent = AR ? arNum(i) : String(i);
     lab.appendChild(inp); lab.appendChild(sp); counts.appendChild(lab);
   }
   if (invite.max === 1) { counts.hidden = true; $('oneSeat').hidden = false; }
@@ -587,8 +644,8 @@ function startInvite(BOOT) {
   note.addEventListener('input', function () { $('noteCount').textContent = note.value.length; });
 
   function describe(inv) {
-    if (inv.status === 'Confirmed') return 'Attending · ' + inv.count + (inv.count === 1 ? ' guest' : ' guests');
-    if (inv.status === 'Declined') return 'Not attending';
+    if (inv.status === 'Confirmed') return AR ? 'سنحضر · ' + arGuests(inv.count) : 'Attending · ' + inv.count + (inv.count === 1 ? ' guest' : ' guests');
+    if (inv.status === 'Declined') return T('Not attending', 'لن نتمكن من الحضور');
     return '';
   }
 
@@ -597,8 +654,8 @@ function startInvite(BOOT) {
     if (inv.status === 'Confirmed' || inv.status === 'Declined') {
       form.querySelector('input[name=attending][value=' + (inv.status === 'Confirmed' ? 'yes' : 'no') + ']').checked = true;
       $('current').hidden = false;
-      $('current').textContent = 'Your current reply: ' + describe(inv) + '. You can change it below.';
-      $('submitBtn').textContent = 'Update my reply';
+      $('current').textContent = T('Your current reply: ' + describe(inv) + '. You can change it below.', 'ردّكم الحالي: ' + describe(inv) + '. يمكنكم تعديله بالأسفل.');
+      $('submitBtn').textContent = T('Update my reply', 'تعديل الرد');
     } else {
       $('current').hidden = true;
     }
@@ -613,10 +670,10 @@ function startInvite(BOOT) {
   /* ----- Save the Date: Google Calendar link + .ics file for Apple / Outlook ----- */
   function setupCalendar(ev) {
     var start = new Date(ev.epoch), end = new Date(ev.epoch + 5 * 3600 * 1000);
-    var title = (ev.coupleNames || 'Mayar & Mohamed') + "'s Wedding";
+    var title = AR ? 'حفل زفاف ميار ومحمد' : (ev.coupleNames || 'Mayar & Mohamed') + "'s Wedding";
     var where = [ev.venue, ev.location].filter(Boolean).join(', ');
     var link = location.href.split('#')[0];
-    var details = (ev.style ? ev.style + '. ' : '') + 'Your invitation: ' + link;
+    var details = (ev.style ? ev.style + '. ' : '') + T('Your invitation: ', 'دعوتكم: ') + link;
     function stamp(d) { return d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); }
     $('calGoogle').href = 'https://calendar.google.com/calendar/render?action=TEMPLATE'
       + '&text=' + encodeURIComponent(title)
@@ -627,7 +684,7 @@ function startInvite(BOOT) {
     var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Mayar and Mohamed//Wedding//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
       'BEGIN:VEVENT', 'UID:mayar-mohamed-wedding-' + ev.epoch + '@mayar-mohamed96.github.io', 'DTSTAMP:' + stamp(new Date()),
       'DTSTART:' + stamp(start), 'DTEND:' + stamp(end), 'SUMMARY:' + esc(title), 'LOCATION:' + esc(where), 'DESCRIPTION:' + esc(details),
-      'BEGIN:VALARM', 'TRIGGER:-P1D', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc(title + ' is tomorrow'), 'END:VALARM',
+      'BEGIN:VALARM', 'TRIGGER:-P1D', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc(T(title + ' is tomorrow', title + ' غداً')), 'END:VALARM',
       'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
     $('calIcs').href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics);
     $('calBtn').hidden = false;
@@ -647,19 +704,19 @@ function startInvite(BOOT) {
       e.preventDefault();
       var song = $('songInput').value.trim();
       var msg = $('songMsg');
-      if (song.length < 2) { msg.textContent = 'Please write the song name.'; msg.className = 'song-msg bad'; return; }
+      if (song.length < 2) { msg.textContent = T('Please write the song name.', 'من فضلكم اكتبوا اسم الأغنية.'); msg.className = 'song-msg bad'; return; }
       if (busySong) return;
-      busySong = true; $('songBtn').disabled = true; msg.textContent = 'Sending…'; msg.className = 'song-msg';
+      busySong = true; $('songBtn').disabled = true; msg.textContent = T('Sending…', 'جارٍ الإرسال…'); msg.className = 'song-msg';
       google.script.run
         .withSuccessHandler(function (res) {
           busySong = false; $('songBtn').disabled = false;
           if (res && res.ok) {
             var li = document.createElement('li'); li.textContent = song; $('songList').appendChild(li);
             $('songInput').value = '';
-            msg.textContent = 'Added to the DJ\u2019s list. See you on the dance floor!'; msg.className = 'song-msg ok';
-          } else { msg.textContent = (res && res.error) || 'Could not send. Please try again.'; msg.className = 'song-msg bad'; }
+            msg.textContent = T('Added to the DJ\u2019s list. See you on the dance floor!', 'أُضيفت إلى قائمة الـ DJ. نراكم على ساحة الرقص!'); msg.className = 'song-msg ok';
+          } else { msg.textContent = AR ? 'تعذّر الإرسال، حاولوا مرة أخرى.' : (res && res.error) || 'Could not send. Please try again.'; msg.className = 'song-msg bad'; }
         })
-        .withFailureHandler(function () { busySong = false; $('songBtn').disabled = false; msg.textContent = 'No connection. Please try again.'; msg.className = 'song-msg bad'; })
+        .withFailureHandler(function () { busySong = false; $('songBtn').disabled = false; msg.textContent = T('No connection. Please try again.', 'لا يوجد اتصال، حاولوا مرة أخرى.'); msg.className = 'song-msg bad'; })
         .requestSong(BOOT.token, song);
     });
   }
@@ -688,35 +745,35 @@ function startInvite(BOOT) {
     if (busy) return;
     showError('');
     var attending = attendingValue();
-    if (!attending) { showError('Please choose whether you will attend.'); return; }
+    if (!attending) { showError(T('Please choose whether you will attend.', 'من فضلكم اختاروا إن كنتم ستحضرون.')); return; }
     var guests = 0;
     if (attending === 'yes') {
       var g = form.querySelector('input[name=guests]:checked');
       guests = invite.max === 1 ? 1 : (g ? Number(g.value) : 0);
-      if (!guests) { showError('Please choose how many guests will attend.'); return; }
+      if (!guests) { showError(T('Please choose how many guests will attend.', 'من فضلكم اختاروا عدد الحضور.')); return; }
     }
     busy = true;
     var btn = $('submitBtn'), label = btn.textContent;
-    btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Sending…';
+    btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> ' + T('Sending…', 'جارٍ الإرسال…');
     google.script.run
       .withSuccessHandler(function (res) {
         busy = false; btn.disabled = false; btn.textContent = label;
         if (!res || !res.ok) {
-          showError((res && res.error) || 'Something went wrong. Please try again.');
+          showError(AR ? (res && res.closed ? 'انتهى موعد تأكيد الحضور.' : 'حدث خطأ، حاولوا مرة أخرى.') : (res && res.error) || 'Something went wrong. Please try again.');
           if (res && res.closed) setClosed(true);
           return;
         }
         requestId = newRequestId();
         invite = Object.assign(invite, res.invite);
-        $('doneTitle').textContent = res.status === 'Confirmed' ? 'Thank you!' : 'Thank you';
-        $('doneMsg').textContent = res.message;
-        $('doneSummary').textContent = 'Your reply: ' + describe(res.invite) + '.';
+        $('doneTitle').textContent = AR ? 'شكراً لكم' : (res.status === 'Confirmed' ? 'Thank you!' : 'Thank you');
+        $('doneMsg').textContent = AR ? (res.status === 'Confirmed' ? 'يسعدنا جداً أنكم ستشاركوننا فرحتنا.' : 'شكراً لإبلاغنا، ستوحشوننا في هذا اليوم.') : res.message;
+        $('doneSummary').textContent = T('Your reply: ', 'ردّكم: ') + describe(res.invite) + '.';
         show('viewDone');
         $('rsvp').scrollIntoView({ behavior: 'smooth', block: 'start' });
       })
       .withFailureHandler(function () {
         busy = false; btn.disabled = false; btn.textContent = label;
-        showError('We could not reach the server. Please check your internet connection and try again.');
+        showError(T('We could not reach the server. Please check your internet connection and try again.', 'تعذّر الاتصال. تأكدوا من الإنترنت وحاولوا مرة أخرى.'));
       })
       .submitRsvp({ token: BOOT.token, attending: attending, guests: guests, note: note.value, requestId: requestId });
   });
